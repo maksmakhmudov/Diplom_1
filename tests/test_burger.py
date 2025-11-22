@@ -71,60 +71,59 @@ class TestBurger:
         assert len(burger.ingredients) == 3
         assert burger.ingredients == mock_ingredients
 
-    @allure.title('Успешное удаление любого ингредиента в бургере')
-    @pytest.mark.parametrize('ingredient_index, expected_remaining', [
-        (0, 2),  # Удаляем первый из трех - должно остаться 2
-        (1, 2),  # Удаляем второй из трех - должно остаться 2
-        (2, 2)   # Удаляем последний из трех - должно остаться 2
-    ])
-    def test_remove_any_ingredient_from_burger(self, ingredient_index, expected_remaining):
+    @allure.title('Успешное удаление первого ингредиента из трех')
+    def test_remove_first_ingredient_from_three(self):
         burger = Burger()
         mock_ingredients = []
         
-        # Добавляем три ингредиента
         for ingredient_data in IC.THREE_INGREDIENTS:
             mock_ingredient = Utils.mock_ingredient(ingredient_data)
             burger.add_ingredient(mock_ingredient)
             mock_ingredients.append(mock_ingredient)
         
-        # Сохраняем удаляемый ингредиент для проверки
-        removed_ingredient = mock_ingredients[ingredient_index]
-        
-        # Удаляем ингредиент
-        burger.remove_ingredient(ingredient_index)
-        
-        # Проверяем результат
-        assert len(burger.ingredients) == expected_remaining
-        assert removed_ingredient not in burger.ingredients
-
-    @allure.title('Успешное удаление ингредиента из двух одинаковых')
-    def test_remove_from_two_same_ingredients(self):
-        burger = Burger()
-        mock_ingredient1 = Utils.mock_ingredient(IC.TWO_SAME_INGREDIENTS[0])
-        mock_ingredient2 = Utils.mock_ingredient(IC.TWO_SAME_INGREDIENTS[1])
-        
-        burger.add_ingredient(mock_ingredient1)
-        burger.add_ingredient(mock_ingredient2)
-        
+        removed_ingredient = mock_ingredients[0]
         burger.remove_ingredient(0)
-        assert len(burger.ingredients) == 1
-        assert burger.ingredients[0] == mock_ingredient2
+        
+        assert len(burger.ingredients) == 2
+        assert removed_ingredient not in burger.ingredients
+        assert burger.ingredients == mock_ingredients[1:]
 
-    @allure.title('Успешное удаление ингредиента из соуса и начинки')
-    def test_remove_from_sauce_and_filling(self):
+    @allure.title('Успешное удаление среднего ингредиента из трех')
+    def test_remove_middle_ingredient_from_three(self):
         burger = Burger()
-        mock_sauce = Utils.mock_ingredient(IC.SAUCE_AND_FILLING[0])
-        mock_filling = Utils.mock_ingredient(IC.SAUCE_AND_FILLING[1])
+        mock_ingredients = []
         
-        burger.add_ingredient(mock_sauce)
-        burger.add_ingredient(mock_filling)
+        for ingredient_data in IC.THREE_INGREDIENTS:
+            mock_ingredient = Utils.mock_ingredient(ingredient_data)
+            burger.add_ingredient(mock_ingredient)
+            mock_ingredients.append(mock_ingredient)
         
+        removed_ingredient = mock_ingredients[1]
         burger.remove_ingredient(1)
-        assert len(burger.ingredients) == 1
-        assert burger.ingredients[0] == mock_sauce
+        
+        assert len(burger.ingredients) == 2
+        assert removed_ingredient not in burger.ingredients
+        assert burger.ingredients == [mock_ingredients[0], mock_ingredients[2]]
 
-    @allure.title('Успешное удаление двух ингредиентов в бургере')
-    def test_remove_twice_ingredient_from_burger(self, mock_sauce, mock_filling):
+    @allure.title('Успешное удаление последнего ингредиента из трех')
+    def test_remove_last_ingredient_from_three(self):
+        burger = Burger()
+        mock_ingredients = []
+        
+        for ingredient_data in IC.THREE_INGREDIENTS:
+            mock_ingredient = Utils.mock_ingredient(ingredient_data)
+            burger.add_ingredient(mock_ingredient)
+            mock_ingredients.append(mock_ingredient)
+        
+        removed_ingredient = mock_ingredients[2]
+        burger.remove_ingredient(2)
+        
+        assert len(burger.ingredients) == 2
+        assert removed_ingredient not in burger.ingredients
+        assert burger.ingredients == mock_ingredients[:2]
+
+    @allure.title('Успешное удаление первого ингредиента из двух')
+    def test_remove_first_ingredient_from_two(self, mock_sauce, mock_filling):
         burger = Burger()
         burger.add_ingredient(mock_sauce)
         burger.add_ingredient(mock_filling)
@@ -132,8 +131,15 @@ class TestBurger:
         burger.remove_ingredient(0)
         assert len(burger.ingredients) == 1
         assert burger.ingredients[0] == mock_filling
+
+    @allure.title('Успешное удаление последнего ингредиента')
+    def test_remove_last_ingredient(self, mock_sauce, mock_filling):
+        burger = Burger()
+        burger.add_ingredient(mock_sauce)
+        burger.add_ingredient(mock_filling)
+        burger.remove_ingredient(0)  # Удаляем первый, чтобы остался один
         
-        burger.remove_ingredient(0)
+        burger.remove_ingredient(0)  # Удаляем последний
         assert len(burger.ingredients) == 0
         assert burger.ingredients == []
 
@@ -149,8 +155,8 @@ class TestBurger:
         # Ожидаемый порядок: [filling, sauce]
         assert burger.ingredients == [mock_filling, mock_sauce]
 
-    @allure.title('Успешное перемещение двух ингредиенов в бургере')
-    def test_move_twice_ingredient_in_burger(self):
+    @allure.title('Успешное перемещение ингредиента с первой на последнюю позицию')
+    def test_move_ingredient_first_to_last(self):
         burger = Burger()
         mock_ingredients = []
         
@@ -160,10 +166,26 @@ class TestBurger:
             mock_ingredients.append(mock_ingredient)
         
         # Исходный порядок: [0, 1, 2]
-        burger.move_ingredient(1, 0)  # [1, 0, 2]
-        burger.move_ingredient(2, 1)  # [1, 2, 0]
+        burger.move_ingredient(0, 2)  # Перемещаем первый на последнюю позицию
         
+        # Ожидаемый порядок: [1, 2, 0]
         assert burger.ingredients == [mock_ingredients[1], mock_ingredients[2], mock_ingredients[0]]
+
+    @allure.title('Успешное перемещение ингредиента с последней на первую позицию')
+    def test_move_ingredient_last_to_first(self):
+        burger = Burger()
+        mock_ingredients = []
+        
+        for ingredient_data in IC.THREE_INGREDIENTS:
+            mock_ingredient = Utils.mock_ingredient(ingredient_data)
+            burger.add_ingredient(mock_ingredient)
+            mock_ingredients.append(mock_ingredient)
+        
+        # Исходный порядок: [0, 1, 2]
+        burger.move_ingredient(2, 0)  # Перемещаем последний на первую позицию
+        
+        # Ожидаемый порядок: [2, 0, 1]
+        assert burger.ingredients == [mock_ingredients[2], mock_ingredients[0], mock_ingredients[1]]
 
     @allure.title('Успешное получение цены бургера с двумя одинаковыми ингредиентами')
     def test_get_price_burger_with_two_same_ingredients(self, mock_bun):
